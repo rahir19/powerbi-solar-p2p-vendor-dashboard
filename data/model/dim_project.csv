@@ -1,0 +1,9 @@
+project_code,project_name,state,segment,capacity_mw
+PRJ-01,Kutch Park Alpha,Gujarat,Utility-Scale,50
+PRJ-02,Rajkot C&I Beta,Gujarat,C&I,8
+PRJ-03,Bikaner Park Gamma,Rajasthan,Utility-Scale,65
+PRJ-04,Jodhpur Hybrid Delta,Rajasthan,Utility-Scale,40
+PRJ-05,Solapur Site Epsilon,Maharashtra,C&I,12
+PRJ-06,Rewa Park Zeta,Madhya Pradesh,Utility-Scale,45
+PRJ-07,Tumkur Park Eta,Karnataka,Utility-Scale,35
+PRJ-08,Coimbatore C&I Theta,Tamil Nadu,C&I,10

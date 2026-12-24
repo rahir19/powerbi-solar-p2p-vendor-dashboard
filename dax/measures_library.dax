@@ -1,0 +1,108 @@
+// =============================================================================
+// Power BI DAX Measures Library — Solar EPC Procurement & Vendor Performance
+// Author: Raghav Ahir
+// =============================================================================
+
+// ── Core Spend & Settlement KPIs ─────────────────────────────────────────────
+Total PO Spend (INR) =
+    SUM ( fact_p2p_lines[line_total_inr] )
+
+Total PO Spend (Cr) =
+    DIVIDE ( [Total PO Spend (INR)], 10000000, 0 )
+
+Total Down Payments (Cr) =
+    DIVIDE ( SUM ( fact_down_payments[dp_amount_inr] ), 10000000, 0 )
+
+Total Outgoing Payments (Cr) =
+    DIVIDE ( SUM ( fact_p2p_lines[paid_amount_inr] ), 10000000, 0 )
+
+Total Vendor Returns (Lakhs) =
+    DIVIDE ( SUM ( fact_returns[return_amount_inr] ), 100000, 0 )
+
+Outstanding Payable (Cr) =
+    VAR NetDue =
+        [Total PO Spend (INR)]
+        - SUM ( fact_down_payments[dp_amount_inr] )
+        - SUM ( fact_p2p_lines[paid_amount_inr] )
+        - SUM ( fact_returns[return_amount_inr] )
+    RETURN
+        DIVIDE ( MAX ( 0, NetDue ), 10000000, 0 )
+
+// ── Order & Delivery Metrics ─────────────────────────────────────────────────
+Total Orders =
+    DISTINCTCOUNT ( fact_p2p_lines[po_number] )
+
+Active Vendors =
+    DISTINCTCOUNT ( fact_p2p_lines[vendor_code] )
+
+Delivered POs =
+    CALCULATE (
+        DISTINCTCOUNT ( fact_p2p_lines[po_number] ),
+        NOT ISBLANK ( fact_p2p_lines[grn_date] )
+    )
+
+Pending Delivery POs =
+    CALCULATE (
+        DISTINCTCOUNT ( fact_p2p_lines[po_number] ),
+        fact_p2p_lines[pending_qty] > 0
+    )
+
+On-Time Delivery % =
+    DIVIDE (
+        CALCULATE (
+            DISTINCTCOUNT ( fact_p2p_lines[po_number] ),
+            NOT ISBLANK ( fact_p2p_lines[grn_date] ),
+            fact_p2p_lines[delay_days] <= 0
+        ),
+        [Delivered POs],
+        0
+    )
+
+// ── P2P Cycle Duration Benchmarks (Days) ─────────────────────────────────────
+Avg BOQ to PO Days = AVERAGE ( fact_p2p_lines[boq_to_po_days] )
+Avg PO to GRN Days = AVERAGE ( fact_p2p_lines[po_to_grn_days] )
+Avg GRN to Invoice Days = AVERAGE ( fact_p2p_lines[grn_to_inv_days] )
+Avg Invoice to Payment Days = AVERAGE ( fact_p2p_lines[inv_to_pmt_days] )
+
+Avg Total P2P Cycle Days =
+    [Avg BOQ to PO Days]
+    + [Avg PO to GRN Days]
+    + [Avg GRN to Invoice Days]
+    + [Avg Invoice to Payment Days]
+
+// ── Unit Price Benchmark (Min / Avg / Max / Latest vs. 2nd Latest) ───────────
+Unit Price Min = MIN ( fact_p2p_lines[unit_price_inr] )
+Unit Price Avg = AVERAGE ( fact_p2p_lines[unit_price_inr] )
+Unit Price Max = MAX ( fact_p2p_lines[unit_price_inr] )
+
+Latest Unit Price =
+    VAR LatestDate = MAX ( fact_p2p_lines[po_date] )
+    RETURN
+        CALCULATE (
+            AVERAGE ( fact_p2p_lines[unit_price_inr] ),
+            fact_p2p_lines[po_date] = LatestDate
+        )
+
+Second Latest Unit Price =
+    VAR LatestDate = MAX ( fact_p2p_lines[po_date] )
+    VAR PrevDate =
+        CALCULATE (
+            MAX ( fact_p2p_lines[po_date] ),
+            fact_p2p_lines[po_date] < LatestDate
+        )
+    RETURN
+        CALCULATE (
+            AVERAGE ( fact_p2p_lines[unit_price_inr] ),
+            fact_p2p_lines[po_date] = PrevDate
+        )
+
+Latest Price Delta % =
+    DIVIDE ( [Latest Unit Price] - [Second Latest Unit Price], [Second Latest Unit Price], 0 )
+
+// ── Dynamic Title & MoM Growth ───────────────────────────────────────────────
+MoM Spend Growth % =
+    VAR CurrentSpend = [Total PO Spend (INR)]
+    VAR PrevSpend =
+        CALCULATE ( [Total PO Spend (INR)], DATEADD ( dim_date[Date], -1, MONTH ) )
+    RETURN
+        DIVIDE ( CurrentSpend - PrevSpend, PrevSpend, BLANK () )

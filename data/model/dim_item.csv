@@ -1,0 +1,13 @@
+item_code,item_name,item_group,std_rate_inr
+ITM-001,TOPCon Bifacial Module 580Wp,PV Modules,9400.0
+ITM-002,Mono-PERC Module 545Wp,PV Modules,8500.0
+ITM-003,BESS Rack 500kWh,BESS,1920000.0
+ITM-004,String Inverter 110kW,Inverters,240000.0
+ITM-005,Central Inverter 3.125MW,Inverters,1680000.0
+ITM-006,Module Mounting Structure (MT),MMS,74500.0
+ITM-007,33kV HT XLPE Cable (km),HT Cable,188000.0
+ITM-008,4 sqmm DC Solar Cable (km),Cable,69000.0
+ITM-009,Compact Substation 2.5MVA,CSS,675000.0
+ITM-010,Combiner Box IP65,BOS,43500.0
+ITM-011,Civil & Piling Pkg,Civil,155000.0
+ITM-012,I&C Mechanical & Electrical,I&C,295000.0

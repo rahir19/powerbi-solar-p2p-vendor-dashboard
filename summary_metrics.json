@@ -1,0 +1,12 @@
+{
+  "total_orders": 1800,
+  "delivered_orders": 1491,
+  "pending_orders": 309,
+  "total_spend_cr": 379.33,
+  "down_payments_cr": 24.28,
+  "paid_cr": 237.12,
+  "returns_cr": 7.51,
+  "outstanding_cr": 110.42,
+  "otd_pct": 43.5,
+  "avg_total_p2p_days": 80.3
+}
